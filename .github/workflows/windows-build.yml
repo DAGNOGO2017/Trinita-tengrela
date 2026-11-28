@@ -1,0 +1,59 @@
+# Valide le build PyInstaller de l'hôte sur Windows (runners GitHub).
+name: Windows build hôte
+
+on:
+  push:
+    paths:
+      - "pharmacie/**"
+      - "consultations/**"
+      - "run.py"
+      - "requirements.txt"
+      - "packaging/windows/**"
+      - ".github/workflows/windows-build.yml"
+  pull_request:
+    paths:
+      - "pharmacie/**"
+      - "consultations/**"
+      - "run.py"
+      - "requirements.txt"
+      - "packaging/windows/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build-hote:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer dépendances + PyInstaller
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install -U pip
+          .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+          .\.venv\Scripts\python.exe -m pip install "pyinstaller>=6.0,<7"
+
+      - name: Construire TrinitaHote
+        run: |
+          powershell -ExecutionPolicy Bypass -File packaging\windows\build-pyinstaller.ps1
+
+      - name: Vérifier l'exe et les scripts
+        shell: pwsh
+        run: |
+          $dist = "packaging\out\TrinitaHote"
+          if (-not (Test-Path "$dist\TrinitaHote.exe")) { throw "TrinitaHote.exe manquant" }
+          if (-not (Test-Path "$dist\demarrer-hote.bat")) { throw "demarrer-hote.bat manquant" }
+          if (-not (Test-Path "$dist\installer-demarrage-auto.ps1")) { throw "installer-demarrage-auto.ps1 manquant" }
+          if (-not (Test-Path "$dist\INSTALLATION.txt")) { throw "INSTALLATION.txt manquant" }
+          Write-Host "Paquet OK : $dist"
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TrinitaHote-windows
+          path: packaging/out/TrinitaHote
+          if-no-files-found: error

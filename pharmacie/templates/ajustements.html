@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Ajustements — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Ajustements de stock</h1>
+    <p>Saisissez la quantité comptée : le système calcule l’écart. Stock lot ≥ 0.</p>
+  </div>
+</div>
+
+<form method="post" class="panel panel-pad" style="margin-bottom:1.5rem">
+  <h2 class="h2">Nouvel ajustement</h2>
+  <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+  <div class="grid-2-form">
+    <div class="field">
+      <label for="lot_id">Lot</label>
+      <select id="lot_id" name="lot_id" required>
+        {% for lot in lots %}
+        <option value="{{ lot.id }}">
+          {{ lot.product_label }} — {{ lot.lot_number }} (stock {{ lot.quantity }}, exp. {{ lot.expiry_date }})
+        </option>
+        {% else %}
+        <option value="" disabled>Aucun lot</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="motif">Motif</label>
+      <select id="motif" name="motif" required>
+        {% for key, label in motifs.items() %}
+        <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="counted_quantity">Quantité comptée</label>
+      <input id="counted_quantity" name="counted_quantity" type="number" min="0" step="1" required>
+    </div>
+    <div class="field">
+      <label for="note">Note <span class="hint">(facultatif)</span></label>
+      <input id="note" name="note" type="text">
+    </div>
+  </div>
+  <button type="submit" class="btn btn-accent" {% if not lots %}disabled{% endif %}>Enregistrer</button>
+</form>
+
+<div class="panel">
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Produit / lot</th>
+        <th>Motif</th>
+        <th class="num">Avant</th>
+        <th class="num">Compté</th>
+        <th class="num">Écart</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in history %}
+      <tr>
+        <td>{{ a.created_at.replace('T', ' ') }}</td>
+        <td>{{ a.product_label }} — {{ a.lot_number }}</td>
+        <td>{{ a.motif_label }}</td>
+        <td class="num">{{ a.quantity_before }}</td>
+        <td class="num">{{ a.quantity_counted }}</td>
+        <td class="num">{{ a.delta }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Aucun ajustement.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

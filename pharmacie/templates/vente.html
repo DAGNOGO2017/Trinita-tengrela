@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Vente — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Vente au comptoir</h1>
+    <p>Recherche par nom · FEFO proposé avant validation · paiement immédiat.</p>
+  </div>
+</div>
+
+{% if not cash_day %}
+<div class="alert alert-danger" role="alert">
+  <div>
+    <strong>Vente impossible — journée de caisse fermée</strong>
+    <p>Ouvrez une journée (fond de caisse) avant d’encaisser.</p>
+    <p><a class="btn btn-primary" href="{{ url_for('caisse') }}">Ouvrir la caisse</a></p>
+  </div>
+</div>
+{% else %}
+<div class="vente-layout" id="vente-app">
+  <div class="stack-md">
+    <div class="panel panel-pad">
+      <div class="field search-live" style="margin:0">
+        <label for="product-search">Rechercher un produit <span class="req">*</span></label>
+        <div class="search-box">
+          <span class="ico" aria-hidden="true">⌕</span>
+          <input id="product-search" type="search" placeholder="Ex. paracétamol 500…" autocomplete="off">
+        </div>
+        <div class="panel" id="search-results" hidden style="margin-top:0.5rem;box-shadow:none">
+          <table class="data">
+            <tbody id="search-tbody"></tbody>
+          </table>
+        </div>
+        <p class="hint" style="margin-top:0.5rem">Produits actifs avec prix uniquement. Cliquez une ligne pour l’ajouter au ticket.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <table class="data" id="ticket-table">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th class="num">Qté</th>
+            <th class="num">P.U.</th>
+            <th class="num">Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="ticket-body">
+          <tr id="ticket-empty"><td colspan="5">Aucune ligne. Recherchez un produit.</td></tr>
+        </tbody>
+      </table>
+      <div class="panel-pad">
+        <div class="field">
+          <label for="client-name">Nom du client <span class="hint">(facultatif)</span></label>
+          <input id="client-name" type="text" placeholder="Ex. Coulibaly Awa">
+        </div>
+        <div class="ticket-total">
+          <span>Total à encaisser</span>
+          <span class="amount" id="ticket-amount">0 <small>FCFA</small></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel panel-pad pay-panel">
+    <h2 class="h2">Paiement</h2>
+    <p class="hint" style="margin:0 0 0.75rem">Le total doit être couvert. Répartition possible entre plusieurs moyens.</p>
+    <p class="req-legend"><span class="req">*</span> Au moins un moyen pour couvrir le total</p>
+    <div class="pay-grid">
+      <div class="field">
+        <label for="pay-cash">Espèces (FCFA)</label>
+        <input id="pay-cash" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="field">
+        <label for="pay-om">Orange Money (FCFA)</label>
+        <input id="pay-om" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="field">
+        <label for="pay-mtn">MTN MoMo (FCFA)</label>
+        <input id="pay-mtn" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="field">
+        <label for="pay-moov">Moov Money (FCFA)</label>
+        <input id="pay-moov" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="field">
+        <label for="pay-wave">Wave (FCFA)</label>
+        <input id="pay-wave" type="number" min="0" step="1" value="0">
+      </div>
+    </div>
+    <div class="field">
+      <label for="pay-ref">N° transaction Mobile Money <span class="hint">(facultatif)</span></label>
+      <input id="pay-ref" type="text" placeholder="Référence opérateur">
+    </div>
+    <p id="pay-status" class="hint" style="margin-bottom:0.75rem"></p>
+    <div class="stack-sm">
+      <button type="button" class="btn btn-accent btn-block" id="btn-validate-sale">Valider la vente</button>
+      <button type="button" class="btn btn-ghost btn-block" id="btn-clear-ticket">Vider le ticket</button>
+    </div>
+    <p class="hint" style="margin-top:0.75rem">Avant validation : lots prélevés affichés sur chaque ligne. Stock insuffisant → refus.</p>
+  </aside>
+</div>
+<script src="{{ url_for('static', filename='vente.js') }}" defer></script>
+{% endif %}
+{% endblock %}

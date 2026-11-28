@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Paramètres — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Paramètres</h1>
+    <p>Alerte péremption, coordonnées du reçu et sauvegardes locales. Le relais distant reste optionnel.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <form method="post" class="panel panel-pad">
+    <h2 class="h2">Alerte péremption</h2>
+    <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+    <input type="hidden" name="action" value="seuil">
+    <div class="field">
+      <label for="expiry_alert_days">Seuil (jours)</label>
+      <input id="expiry_alert_days" name="expiry_alert_days" type="number" min="1" step="1" required value="{{ expiry_alert_days }}">
+      <span class="hint">Défaut initial : 90 jours.</span>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+  </form>
+
+  <form method="post" class="panel panel-pad">
+    <h2 class="h2">Coordonnées reçu</h2>
+    <p class="hint" style="margin-top:0">Optionnel — affiché sur le reçu s’il est renseigné.</p>
+    <input type="hidden" name="action" value="coordonnees">
+    <div class="field">
+      <label for="clinic_phone">Téléphone clinique</label>
+      <input id="clinic_phone" name="clinic_phone" type="text" value="{{ clinic_phone }}" maxlength="80" placeholder="27 XX XX XX XX">
+    </div>
+    <div class="field">
+      <label for="clinic_address">Adresse</label>
+      <input id="clinic_address" name="clinic_address" type="text" value="{{ clinic_address }}" maxlength="200" placeholder="Tengrela, Côte d’Ivoire">
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+  </form>
+</div>
+
+<div class="panel panel-pad" style="margin-top:1.25rem;max-width:36rem">
+  <h2 class="h2">Sauvegarde</h2>
+  <p class="hint" style="margin-top:0">
+    Copie journalière automatique sur l’hôte à chaque démarrage.
+    Export USB à la demande (gestionnaire) — enregistrez le fichier téléchargé sur la clé.
+  </p>
+  <form method="post" style="margin:0.75rem 0">
+    <input type="hidden" name="action" value="backup_now">
+    <button type="submit" class="btn btn-ghost">Vérifier / créer la copie du jour</button>
+  </form>
+  <a class="btn btn-accent btn-block" href="{{ url_for('parametres_export_backup') }}">
+    Exporter le fichier SQLite (USB)
+  </a>
+  <a class="btn btn-ghost btn-block" href="{{ url_for('comptes') }}" style="margin-top:0.5rem">
+    Gérer les comptes utilisateurs
+  </a>
+</div>
+
+<div class="panel panel-pad" style="margin-top:1.25rem;max-width:36rem">
+  <h2 class="h2">Relais distant</h2>
+  <p class="hint" style="margin-top:0">
+    Optionnel. Envoi du fichier SQLite vers le VPS quand Internet est disponible.
+    L’échec n’affecte jamais la vente au comptoir.
+  </p>
+  {% if relay_enabled %}
+  <p class="hint">Relais configuré (variables d’environnement).</p>
+  <form method="post" style="margin-top:0.75rem">
+    <input type="hidden" name="action" value="relay_push">
+    <button type="submit" class="btn btn-accent">Envoyer la copie maintenant</button>
+  </form>
+  {% else %}
+  <p class="hint">
+    Non configuré. Sur l’hôte : <code>TRINITA_RELAY_URL</code> (ex. https://…/relais/upload)
+    et <code>TRINITA_RELAY_TOKEN</code>. Sur le VPS : <code>.venv/bin/python run_relay.py</code>.
+  </p>
+  {% endif %}
+</div>
+
+<div class="panel" style="margin-top:1.5rem">
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Copie locale</th>
+        <th>Modifiée</th>
+        <th class="num">Taille</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in backups %}
+      <tr>
+        <td>{{ b.name }}</td>
+        <td>{{ b.modified_at.replace('T', ' ') }}</td>
+        <td class="num">{{ (b.size_bytes / 1024)|round(1) }} Ko</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">Aucune copie pour l’instant (elle sera créée au prochain démarrage).</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

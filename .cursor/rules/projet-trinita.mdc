@@ -1,0 +1,15 @@
+---
+description: Cadre global Trinita-tengrela (modules, stack, autonomie, docs)
+alwaysApply: true
+---
+
+# Trinita-tengrela
+
+- Dépôt clinique Trinita (Tengrela). Modules dans ce dépôt ; focus actuel = **pharmacie**.
+- Stack : **Python + HTML/CSS + JS léger**, SQLite local, Waitress. Pas de React/Angular.
+- La **vente ne dépend jamais** d’Internet ni du relais distant.
+- Docs vivantes : `docs/besoin.md`, `docs/technique.md`, `docs/architecture.md`, `docs/workflow.md`.
+- Suivre **`docs/workflow.md`** : TDD métier, questions à l’utilisateur si doute (ne pas inventer), revue agent indépendante après chaque incrément.
+- Installations Mac : déclencher l’approbation utilisateur ; ne pas installer en silence.
+- Git : pas de push sauf demande explicite ; l’utilisateur pousse lui-même.
+- UI et docs en **français**.

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Rapports des journées — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Rapports des journées</h1>
+    <p>Synthèse des ventes, de la caisse et de la déclaration de clôture. Consultation par date — gestionnaire seulement.</p>
+  </div>
+</div>
+
+<form method="get" class="panel panel-pad toolbar" style="margin-bottom:1.25rem;align-items:flex-end">
+  <div class="field" style="margin:0;min-width:12rem">
+    <label for="date">Date de la journée</label>
+    <input id="date" name="date" type="date" value="{{ selected_date }}" required>
+  </div>
+  {% if available_dates %}
+  <div class="field" style="margin:0;min-width:12rem">
+    <label for="date_pick">Ou choisir une journée connue</label>
+    <select id="date_pick" onchange="document.getElementById('date').value=this.value; this.form.submit()">
+      <option value="">—</option>
+      {% for d in available_dates %}
+      <option value="{{ d }}" {% if d == selected_date %}selected{% endif %}>{{ d|date_fr }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <button type="submit" class="btn btn-accent">Afficher</button>
+</form>
+
+{% if not report %}
+<div class="panel panel-pad">
+  <p class="hint" style="margin:0">Aucune journée de caisse ouverte à la date {{ selected_date|date_fr }}.</p>
+</div>
+{% else %}
+<div class="grid-2">
+  <div class="panel panel-pad">
+    <h2 class="h2">Journée</h2>
+    <table class="data">
+      <tbody>
+        <tr><td>Date</td><td>{{ report.report_date|date_fr }}</td></tr>
+        <tr>
+          <td>État</td>
+          <td>
+            {% if report.status == 'ouverte' %}
+            <span class="tag tag-ok">Ouverte</span>
+            {% else %}
+            <span class="tag tag-muted">Clôturée</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr><td>Ouverture</td><td>{{ report.opened_at|evenement_par(report.opened_by_username) }}</td></tr>
+        {% if report.closed_at %}
+        <tr><td>Clôture</td><td>{{ report.closed_at|evenement_par(report.closed_by_username) }}</td></tr>
+        {% endif %}
+        <tr><td>Tickets validés</td><td class="num">{{ report.tickets_validated }}</td></tr>
+        <tr><td>Tickets annulés</td><td class="num">{{ report.tickets_cancelled }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel panel-pad">
+    <h2 class="h2">Déclaration caisse</h2>
+    <p class="hint" style="margin-top:0">Fond saisi à l’ouverture ; comptage déclaré à la clôture (vendeur / gestionnaire).</p>
+    <table class="data">
+      <tbody>
+        <tr><td>Fond d’ouverture</td><td class="num">{{ report.opening_float_fcfa|fcfa }}</td></tr>
+        <tr><td>Espèces attendues</td><td class="num">{{ report.expected_cash_fcfa|fcfa }}</td></tr>
+        <tr><td>Mouvements hors ventes (net)</td><td class="num">{{ report.movements_net_fcfa|fcfa }}</td></tr>
+        {% if report.closing_count_fcfa is not none %}
+        <tr><td><strong>Comptage déclaré</strong></td><td class="num"><strong>{{ report.closing_count_fcfa|fcfa }}</strong></td></tr>
+        <tr><td>Attendu à la clôture</td><td class="num">{{ report.closing_expected_fcfa|fcfa }}</td></tr>
+        <tr>
+          <td>Écart</td>
+          <td class="num">
+            {% if report.closing_variance_fcfa > 0 %}+{% endif %}{{ report.closing_variance_fcfa|fcfa }}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2"><span class="hint">Journée encore ouverte — pas de comptage de clôture.</span></td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="panel panel-pad">
+    <h2 class="h2">Ventes du jour</h2>
+    <table class="data">
+      <tbody>
+        <tr><td><strong>Total ventes</strong></td><td class="num"><strong>{{ report.total_sales_fcfa|fcfa }}</strong></td></tr>
+        {% for method, amount in report.by_method.items() %}
+        <tr>
+          <td>{{ payment_labels.get(method, method) }}</td>
+          <td class="num">{{ amount|fcfa }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel panel-pad">
+    <h2 class="h2">Mouvements d’espèces</h2>
+    {% if report.movements %}
+    <table class="data">
+      <thead>
+        <tr><th>Type</th><th>Motif</th><th class="num">Montant</th></tr>
+      </thead>
+      <tbody>
+        {% for m in report.movements %}
+        <tr>
+          <td>
+            {% if m.kind == 'apport' %}Apport
+            {% elif m.kind == 'depot_banque' %}Dépôt banque
+            {% else %}Dépense{% endif %}
+          </td>
+          <td>{{ m.motif }}</td>
+          <td class="num">{% if m.kind == 'apport' %}+{% else %}−{% endif %}{{ m.amount_fcfa|fcfa }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="hint" style="margin:0">Aucun mouvement hors ventes ce jour-là.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,69 @@
+================================================================================
+  Clinique Trinita — Installation de l'hote pharmacie (Windows)
+================================================================================
+
+Pas besoin d'installer Python. Tout est dans ce dossier.
+
+--------------------------------------------------------------------------------
+A. INSTALLER L'HOTE (une seule fois)
+--------------------------------------------------------------------------------
+
+1. Copier TOUT ce dossier sur le PC hote, par exemple :
+      C:\Trinita\
+
+2. Double-cliquer sur :  demarrer-hote.bat
+   - lance TrinitaHote.exe
+   - ouvre le navigateur sur http://127.0.0.1:8080
+
+   (Vous pouvez aussi double-cliquer directement sur TrinitaHote.exe ;
+    demarrer-hote.bat est recommande car il ouvre aussi le navigateur.)
+
+3. Premiere connexion : compte admin cree automatiquement.
+   -> Changez le mot de passe tout de suite (Comptes).
+   -> Creez les comptes vendeurs.
+
+4. (Recommande) Demarrage automatique avec Windows :
+   - Clic droit sur installer-demarrage-auto.ps1
+   - "Executer avec PowerShell"
+   Au prochain demarrage du PC, l'hote se lance tout seul.
+
+5. Pare-feu Windows : autoriser le port 8080 en entree (reseau prive),
+   pour que les caisses joignent l'hote.
+
+6. Noter l'adresse IP du PC hote (Parametres Windows > Reseau),
+   ex. 192.168.1.50
+
+--------------------------------------------------------------------------------
+B. POSTES VENDEURS (autres PC / caisses)
+--------------------------------------------------------------------------------
+
+Rien a installer sauf un navigateur (Chrome / Edge).
+
+1. Meme Wi-Fi / reseau que le PC hote.
+2. Ouvrir :  http://<IP-de-l-hote>:8080
+   ex. http://192.168.1.50:8080
+3. Se connecter avec un compte vendeur.
+
+--------------------------------------------------------------------------------
+C. CHAQUE JOUR
+--------------------------------------------------------------------------------
+
+- Si le demarrage auto est installe : allumer le PC hote, attendre,
+  puis utiliser le navigateur (local ou caisses).
+- Sinon : double-cliquer demarrer-hote.bat sur l'hote.
+
+--------------------------------------------------------------------------------
+D. RETIRER LE DEMARRAGE AUTO
+--------------------------------------------------------------------------------
+
+Executer avec PowerShell : desinstaller-demarrage-auto.ps1
+
+--------------------------------------------------------------------------------
+E. NE PAS FAIRE EN PRODUCTION
+--------------------------------------------------------------------------------
+
+- Ne pas activer le catalogue de test (seed).
+- Ne pas partager le dossier data\ (sauvegardes / base) sans controle.
+
+Guide complet du projet : docs\deploiement-windows.md
+================================================================================

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Fournisseurs — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Fournisseurs</h1>
+    <p>Carnet nom / téléphone. Un fournisseur retiré reste dans l’historique des livraisons.</p>
+  </div>
+</div>
+
+<form method="post" class="panel panel-pad" style="max-width:28rem;margin-bottom:1.5rem">
+  <h2 class="h2">Nouveau fournisseur</h2>
+  <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+  <div class="field">
+    <label for="name">Nom</label>
+    <input id="name" name="name" required>
+  </div>
+  <div class="field">
+    <label for="phone">Téléphone</label>
+    <input id="phone" name="phone" type="tel" placeholder="optionnel">
+  </div>
+  <button type="submit" class="btn btn-primary">Enregistrer</button>
+</form>
+
+<div class="panel">
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Téléphone</th>
+        <th>Statut</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in suppliers %}
+      <tr>
+        <td>{{ s.name }}</td>
+        <td>{{ s.phone or "—" }}</td>
+        <td>
+          {% if s.is_active %}
+          <span class="tag tag-ok">Actif</span>
+          {% else %}
+          <span class="tag tag-muted">Retiré</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if s.is_active %}
+          <form method="post" action="{{ url_for('fournisseurs_retirer', supplier_id=s.id) }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Retirer</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">Aucun fournisseur.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

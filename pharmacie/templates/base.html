@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="{{ theme|default('clair') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Pharmacie — Clinique Trinita{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="toast-host" id="toast-host" aria-live="polite" aria-atomic="true"></div>
+  {% if session.get('user_id') %}
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7h8M9 17h6M7 12h10"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Clinique Trinita</span>
+          <span class="brand-sub">Pharmacie · Tengrela</span>
+        </div>
+      </div>
+      <div class="top-meta">
+        {% if cash_day %}
+        <span class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          Journée ouverte — fond {{ cash_day.opening_float_fcfa|fcfa }}
+        </span>
+        {% else %}
+        <span class="status-pill is-closed">
+          <span class="status-dot" aria-hidden="true"></span>
+          Caisse fermée
+        </span>
+        {% endif %}
+        <span class="user-chip">Connecté·e : <strong>{{ username }}</strong></span>
+        <form method="post" action="{{ url_for('set_theme') }}" class="theme-toggle">
+          {% if theme == 'sombre' %}
+          <input type="hidden" name="theme" value="clair">
+          <button type="submit" class="btn btn-ghost btn-sm" title="Passer en thème clair">Clair</button>
+          {% else %}
+          <input type="hidden" name="theme" value="sombre">
+          <button type="submit" class="btn btn-ghost btn-sm" title="Passer en thème sombre">Sombre</button>
+          {% endif %}
+        </form>
+        <form method="post" action="{{ url_for('logout') }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+        </form>
+      </div>
+    </header>
+
+    <nav class="sidebar" aria-label="Navigation pharmacie">
+      <div class="nav-label">Comptoir</div>
+      <a class="nav-item" href="{{ url_for('index') }}" {% if nav_active == 'accueil' %}aria-current="page"{% endif %}>
+        Accueil
+      </a>
+      <a class="nav-item" href="{{ url_for('vente') }}" {% if nav_active == 'vente' %}aria-current="page"{% endif %}>
+        Vente
+      </a>
+      <a class="nav-item" href="{{ url_for('tickets') }}" {% if nav_active == 'tickets' %}aria-current="page"{% endif %}>
+        {% if is_gestionnaire %}Historique tickets{% else %}Tickets du jour{% endif %}
+      </a>
+      <a class="nav-item" href="{{ url_for('caisse') }}" {% if nav_active == 'caisse' %}aria-current="page"{% endif %}>
+        Caisse
+      </a>
+
+      <div class="nav-label is-soon">Clinique</div>
+      <span class="nav-item is-soon" title="Module en préparation — bientôt disponible" aria-disabled="true">
+        Consultations
+      </span>
+
+      {% if is_gestionnaire %}
+      <div class="nav-label">Stock</div>
+      <a class="nav-item" href="{{ url_for('catalogue') }}" {% if nav_active == 'catalogue' %}aria-current="page"{% endif %}>
+        Catalogue
+      </a>
+      <a class="nav-item" href="{{ url_for('receptions') }}" {% if nav_active == 'receptions' %}aria-current="page"{% endif %}>
+        Réceptions
+      </a>
+      <a class="nav-item" href="{{ url_for('ajustements') }}" {% if nav_active == 'ajustements' %}aria-current="page"{% endif %}>
+        Ajustements
+      </a>
+
+      <div class="nav-label">Administration</div>
+      <a class="nav-item" href="{{ url_for('rapports') }}" {% if nav_active == 'rapports' %}aria-current="page"{% endif %}>
+        Rapports des journées
+      </a>
+      <a class="nav-item" href="{{ url_for('fournisseurs') }}" {% if nav_active == 'fournisseurs' %}aria-current="page"{% endif %}>
+        Fournisseurs
+      </a>
+      <a class="nav-item" href="{{ url_for('comptes') }}" {% if nav_active == 'comptes' %}aria-current="page"{% endif %}>
+        Comptes
+      </a>
+      <a class="nav-item" href="{{ url_for('parametres') }}" {% if nav_active == 'parametres' %}aria-current="page"{% endif %}>
+        Paramètres
+      </a>
+      {% endif %}
+    </nav>
+
+    <main class="workspace">
+      {% if readonly %}
+      <div class="alert alert-info" role="status" style="margin-bottom:1rem">
+        <strong>Lecture seule</strong>
+        <p>Copie distante — consultation uniquement. La vente se fait sur l’hôte à la clinique.</p>
+      </div>
+      {% endif %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <ul class="flash">
+            {% for category, message in messages %}
+              <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+      {% if is_gestionnaire and manager_notices %}
+        {% for n in manager_notices %}
+        <div class="alert alert-notice" role="status">
+          <p>{{ n.message }}</p>
+          <form method="post" action="{{ url_for('marquer_notice_lue', notice_id=n.id) }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Lu</button>
+          </form>
+        </div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  <header class="topbar topbar-login">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7h8M9 17h6M7 12h10"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Clinique Trinita</span>
+        <span class="brand-sub">Pharmacie · Tengrela</span>
+      </div>
+    </div>
+  </header>
+  <main class="login-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content_login %}{% endblock %}
+  </main>
+  {% endif %}
+  <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+</body>
+</html>

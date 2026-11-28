@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Catalogue — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Catalogue &amp; stock</h1>
+    <p>Une fiche = nom + dosage + forme. Recherche interactive dès la première lettre. Liste paginée (10 par page).</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('catalogue_nouveau') }}">Nouveau produit</a>
+</div>
+
+<div class="toolbar">
+  <div class="field search-live" style="margin:0;min-width:16rem;flex:1">
+    <label class="sr-only" for="cat-search">Rechercher un produit</label>
+    <div class="search-box">
+      <span class="ico" aria-hidden="true">⌕</span>
+      <input
+        id="cat-search"
+        type="search"
+        value="{{ q }}"
+        placeholder="Ex. para, amox, gants…"
+        autocomplete="off"
+        data-actifs="{{ '1' if active_only else '0' }}"
+      >
+    </div>
+  </div>
+  <label class="chip-toggle">
+    <input type="checkbox" id="cat-actifs" value="1" {% if active_only %}checked{% endif %}>
+    Actifs seulement
+  </label>
+</div>
+
+<div class="panel">
+  <table class="data" id="cat-table">
+    <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Unité</th>
+        <th class="num">Prix vente (FCFA)</th>
+        <th class="num">Stock</th>
+        <th class="num">Vendable</th>
+        <th>Seuil</th>
+        <th>Statut</th>
+      </tr>
+    </thead>
+    <tbody id="cat-tbody">
+      {% for p in products %}
+      <tr data-id="{{ p.id }}">
+        <td><a href="{{ url_for('catalogue_fiche', product_id=p.id) }}">{{ p.label }}</a></td>
+        <td>{{ p.unit }}</td>
+        <td class="num">{{ p.sale_price_fcfa|fcfa }}</td>
+        <td class="num">{{ p.stock_total }}</td>
+        <td class="num">{{ p.stock_sellable }}</td>
+        <td>{% if p.min_stock is not none %}{{ p.min_stock }}{% else %}—{% endif %}</td>
+        <td>
+          {% if p.is_active %}
+          <span class="tag tag-ok">Actif</span>
+          {% else %}
+          <span class="tag tag-muted">Retiré comptoir</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr class="cat-empty">
+        <td colspan="7">Aucun produit. Créez une fiche ou lancez le seed (`run.py --seed`).</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagination and pagination.total > pagination.per_page %}
+<nav class="pagination" aria-label="Pagination" data-server-pagination>
+  <p class="pagination-meta hint">
+    {{ pagination.total }} produit{{ 's' if pagination.total != 1 else '' }}
+    — page {{ pagination.page }} / {{ pagination.total_pages }}
+  </p>
+  <div class="pagination-actions">
+    {% if pagination.has_prev %}
+    <a class="btn btn-ghost btn-sm"
+       href="?page={{ pagination.page - 1 }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if active_only %}&amp;actifs=1{% endif %}">
+      Précédent
+    </a>
+    {% else %}
+    <button type="button" class="btn btn-ghost btn-sm" disabled>Précédent</button>
+    {% endif %}
+    {% if pagination.has_next %}
+    <a class="btn btn-ghost btn-sm"
+       href="?page={{ pagination.page + 1 }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if active_only %}&amp;actifs=1{% endif %}">
+      Suivant
+    </a>
+    {% else %}
+    <button type="button" class="btn btn-ghost btn-sm" disabled>Suivant</button>
+    {% endif %}
+  </div>
+</nav>
+{% elif pagination %}
+<p class="hint pagination-meta" id="cat-pagination-meta">
+  {{ pagination.total }} produit{{ 's' if pagination.total != 1 else '' }}
+</p>
+{% endif %}
+
+<nav class="pagination" id="cat-pagination" aria-label="Pagination" hidden></nav>
+
+<script src="{{ url_for('static', filename='catalogue-search.js') }}" defer></script>
+{% endblock %}

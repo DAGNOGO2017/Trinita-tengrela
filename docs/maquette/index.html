@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquette — Pharmacie Clinique Trinita (Tengrela)</title>
+  <link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+  <div class="toast-host" id="toast-host" aria-live="polite" aria-atomic="true"></div>
+  <div class="maquette-banner" role="status">
+    <span>Maquette UI — Clinique Trinita · Pharmacie · d’après <code>docs/besoin.md</code> (non branchée au serveur)</span>
+    <span>Navigation clavier · rôles vendeur / gestionnaire</span>
+  </div>
+
+  <!-- ===== LOGIN ===== -->
+  <div id="login-screen" class="login-screen" aria-labelledby="login-title">
+    <div class="panel login-card">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7h8M9 17h6M7 12h10"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Clinique Trinita</span>
+          <span class="brand-sub">Pharmacie · Tengrela</span>
+        </div>
+      </div>
+      <h1 id="login-title">Connexion</h1>
+      <p class="lead">Comptes nominatifs. La vente reste locale, sans Internet.</p>
+      <form id="login-form" novalidate>
+        <div class="field" id="field-user">
+          <label for="username">Identifiant</label>
+          <input id="username" name="username" autocomplete="username" value="admin" required>
+        </div>
+        <div class="field" id="field-pass">
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" value="admin123" required>
+          <span class="hint">Développement : admin / admin123</span>
+        </div>
+        <div id="login-error" class="alert alert-danger" hidden role="alert" tabindex="-1">
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <div>
+            <strong>Identifiants incorrects</strong>
+            <p>Vérifiez l’identifiant et le mot de passe, puis réessayez.</p>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== APP ===== -->
+  <div id="app-shell" class="app-shell" aria-hidden="true">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7h8M9 17h6M7 12h10"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Clinique Trinita</span>
+          <span class="brand-sub">Pharmacie · Tengrela</span>
+        </div>
+      </div>
+      <div class="top-meta">
+        <div class="role-switch" role="group" aria-label="Rôle de démonstration">
+          <button type="button" id="role-vendeur" aria-pressed="false">Vendeur</button>
+          <button type="button" id="role-gestionnaire" aria-pressed="true">Gestionnaire</button>
+        </div>
+        <span id="caisse-status" class="status-pill" role="status" aria-atomic="true">
+          <span class="status-dot" aria-hidden="true"></span>
+          Journée ouverte · fond 25&nbsp;000 F
+        </span>
+        <div class="user-chip">
+          <span>Connecté·e : <strong id="user-label">Aminata K.</strong></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Déconnexion</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="sidebar" aria-label="Navigation pharmacie">
+      <div class="nav-label">Comptoir</div>
+      <button type="button" class="nav-item" data-screen="accueil" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1v-9z"/></svg>
+        Accueil
+        <span class="badge" id="nav-alert-badge" aria-label="3 alertes">3</span>
+      </button>
+      <button type="button" class="nav-item" data-screen="vente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 001 .8h9.2a1 1 0 001-.8L21 8H7"/></svg>
+        Vente
+      </button>
+      <button type="button" class="nav-item" data-screen="tickets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h10v16l-5-2-5 2V4z"/></svg>
+        Tickets du jour
+      </button>
+      <button type="button" class="nav-item" data-screen="caisse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M12 14h4"/></svg>
+        Caisse
+      </button>
+
+      <div class="nav-label nav-gestionnaire">Stock</div>
+      <button type="button" class="nav-item nav-gestionnaire" data-screen="catalogue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Catalogue
+      </button>
+      <button type="button" class="nav-item nav-gestionnaire" data-screen="receptions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h13l5 5v5a2 2 0 01-2 2H3V7z"/><path d="M16 7v5h5"/></svg>
+        Réceptions
+      </button>
+      <button type="button" class="nav-item nav-gestionnaire" data-screen="ajustements">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M5 12h14"/></svg>
+        Ajustements
+      </button>
+
+      <div class="nav-label nav-gestionnaire">Administration</div>
+      <button type="button" class="nav-item nav-gestionnaire" data-screen="fournisseurs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Fournisseurs
+      </button>
+      <button type="button" class="nav-item nav-gestionnaire" data-screen="parametres">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9c.2.7.8 1.1 1.5 1.1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        Paramètres
+      </button>
+    </nav>
+
+    <main class="workspace">
+      <!-- Accueil -->
+      <section id="screen-accueil" class="screen is-active" aria-labelledby="t-accueil">
+        <div class="page-head">
+          <div>
+            <h1 id="t-accueil">Accueil pharmacie</h1>
+            <p>Alertes stock et péremption. Seuls les produits avec seuil de réassort défini apparaissent ici.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-goto="vente">Nouvelle vente</button>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 1rem;">
+          <div class="panel kpi">
+            <div class="label">Périmés (invendables)</div>
+            <div class="value" style="color: var(--color-destructive);">2</div>
+            <div class="sub">Lots à retirer via ajustement</div>
+          </div>
+          <div class="panel kpi">
+            <div class="label">Alerte péremption</div>
+            <div class="value" style="color: var(--color-warning);">5</div>
+            <div class="sub">Seuil pharmacie : 90 jours</div>
+          </div>
+          <div class="panel kpi">
+            <div class="label">Réassort</div>
+            <div class="value">3</div>
+            <div class="sub">Sous le minimum défini</div>
+          </div>
+        </div>
+
+        <div class="alert alert-danger">
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 4.3L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 4.3a2 2 0 00-3.4 0z"/></svg>
+          <div>
+            <strong>Lots périmés visibles, non vendables</strong>
+            <p>Amoxicilline 500 mg — lot L-2401 (périmé le 12/11/2026). Retrait rayon = ajustement « Péremption ».</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Produit</th>
+                <th>Type</th>
+                <th>Lot</th>
+                <th>Péremption</th>
+                <th class="num">Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Amoxicilline 500 mg gélule</td>
+                <td><span class="tag tag-danger">Périmé</span></td>
+                <td>L-2401</td>
+                <td>12/11/2026</td>
+                <td class="num">24</td>
+              </tr>
+              <tr>
+                <td>Paracétamol 500 mg comprimé</td>
+                <td><span class="tag tag-warn">Alerte 90 j</span></td>
+                <td>L-2511</td>
+                <td>15/01/2027</td>
+                <td class="num">120</td>
+              </tr>
+              <tr>
+                <td>Sérum physiologique 10 ml</td>
+                <td><span class="tag tag-muted">Réassort</span></td>
+                <td>multi</td>
+                <td>—</td>
+                <td class="num">8 / min 20</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Vente -->
+      <section id="screen-vente" class="screen" aria-labelledby="t-vente" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-vente">Vente au comptoir</h1>
+            <p>Recherche par nom · FEFO proposé avant validation · paiement immédiat (espèces / Mobile Money).</p>
+          </div>
+        </div>
+
+        <div id="vente-blocked" class="alert alert-danger" hidden>
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <div>
+            <strong>Vente impossible — journée de caisse fermée</strong>
+            <p>Ouvrez une journée (fond de caisse) avant d’encaisser.</p>
+          </div>
+        </div>
+
+        <div class="vente-layout">
+          <div class="stack-md">
+            <div class="panel panel-pad">
+              <div class="field" style="margin:0">
+                <label for="product-search">Rechercher un produit</label>
+                <div class="search-box">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+                  <input id="product-search" type="search" placeholder="Ex. paracétamol 500…" autocomplete="off" aria-controls="suggest-list" aria-expanded="true">
+                </div>
+                <ul class="suggest" id="suggest-list" role="listbox" aria-label="Suggestions produits">
+                  <li role="option">
+                    <button type="button" data-add="para500">
+                      <span>Paracétamol 500 mg comprimé</span>
+                      <span class="meta">500 F · stock 148</span>
+                    </button>
+                  </li>
+                  <li role="option">
+                    <button type="button" data-add="ibup400">
+                      <span>Ibuprofène 400 mg comprimé</span>
+                      <span class="meta">750 F · stock 62</span>
+                    </button>
+                  </li>
+                  <li role="option">
+                    <button type="button" data-add="sero">
+                      <span>Sérum physiologique 10 ml ampoule</span>
+                      <span class="meta">200 F · stock 8</span>
+                    </button>
+                  </li>
+                </ul>
+                <p class="hint" style="margin-top:0.5rem">Produits sans prix ou retirés du comptoir : non proposés.</p>
+              </div>
+            </div>
+
+            <div class="panel">
+              <table class="data" id="ticket-table">
+                <thead>
+                  <tr>
+                    <th>Produit</th>
+                    <th class="num">Qté</th>
+                    <th class="num">P.U.</th>
+                    <th class="num">Total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="ticket-body">
+                  <tr data-line="para500">
+                    <td>
+                      Paracétamol 500 mg comprimé
+                      <div class="lot-preview">Lots FEFO : L-2511 (×20, exp. 15/01/2027) puis L-2602</div>
+                    </td>
+                    <td class="num">
+                      <input type="number" min="1" value="20" aria-label="Quantité paracétamol" style="width:4.5rem;min-height:2.5rem;text-align:right;font:inherit;border:1px solid var(--color-border);border-radius:6px;padding:0.25rem">
+                    </td>
+                    <td class="num">500</td>
+                    <td class="num">10&nbsp;000</td>
+                    <td class="actions"><button type="button" class="btn btn-ghost btn-sm" aria-label="Retirer la ligne">Retirer</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="panel-pad">
+                <div class="field">
+                  <label for="client-name">Nom du client <span class="hint">(facultatif)</span></label>
+                  <input id="client-name" type="text" placeholder="Ex. Coulibaly Awa">
+                </div>
+                <div class="ticket-total">
+                  <span>Total à encaisser</span>
+                  <span class="amount" id="ticket-amount">10&nbsp;000 <small style="font-size:0.9rem">FCFA</small></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel panel-pad" aria-labelledby="pay-title">
+            <h2 id="pay-title" style="font-size:1.1rem;margin-bottom:0.75rem">Paiement</h2>
+            <p class="hint" style="margin:0 0 0.75rem">Le total doit être couvert. Répartition possible entre plusieurs moyens.</p>
+            <div class="pay-grid">
+              <div class="field">
+                <label for="pay-cash">Espèces</label>
+                <input id="pay-cash" type="number" min="0" step="1" value="5000">
+              </div>
+              <div class="field">
+                <label for="pay-om">Orange Money</label>
+                <input id="pay-om" type="number" min="0" step="1" value="5000">
+              </div>
+              <div class="field">
+                <label for="pay-mtn">MTN MoMo</label>
+                <input id="pay-mtn" type="number" min="0" step="1" value="0">
+              </div>
+              <div class="field">
+                <label for="pay-moov">Moov Money</label>
+                <input id="pay-moov" type="number" min="0" step="1" value="0">
+              </div>
+              <div class="field">
+                <label for="pay-wave">Wave</label>
+                <input id="pay-wave" type="number" min="0" step="1" value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="pay-ref">N° transaction Mobile Money <span class="hint">(facultatif)</span></label>
+              <input id="pay-ref" type="text" placeholder="Référence opérateur">
+            </div>
+            <div class="stack-sm">
+              <button type="button" class="btn btn-accent btn-block" id="btn-validate-sale">Valider la vente</button>
+              <button type="button" class="btn btn-ghost btn-block" id="btn-clear-ticket">Vider le ticket</button>
+            </div>
+            <p class="hint" style="margin-top:0.75rem">Avant validation : lots prélevés affichés sur chaque ligne. Stock insuffisant → refus.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Tickets -->
+      <section id="screen-tickets" class="screen" aria-labelledby="t-tickets" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-tickets">Tickets du jour</h1>
+            <p>Vendeur : journée en cours. Gestionnaire : historique complet. Annulation = ticket entier (stock rendu).</p>
+          </div>
+        </div>
+        <div class="panel">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Heure</th>
+                <th>N°</th>
+                <th>Vendeur</th>
+                <th>Client</th>
+                <th class="num">Total</th>
+                <th>Statut</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>09:42</td>
+                <td>V-20261128-014</td>
+                <td>Aminata K.</td>
+                <td>—</td>
+                <td class="num">10&nbsp;000</td>
+                <td><span class="tag tag-ok">Validé</span></td>
+                <td class="actions">
+                  <button type="button" class="btn btn-ghost btn-sm" data-open-receipt>Reçu</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-open-cancel>Annuler</button>
+                </td>
+              </tr>
+              <tr>
+                <td>08:15</td>
+                <td>V-20261128-003</td>
+                <td>Ibrahim S.</td>
+                <td>Traoré M.</td>
+                <td class="num">3&nbsp;500</td>
+                <td><span class="tag tag-danger">Annulé</span></td>
+                <td class="actions">
+                  <button type="button" class="btn btn-ghost btn-sm" data-open-receipt>Reçu</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Caisse -->
+      <section id="screen-caisse" class="screen" aria-labelledby="t-caisse" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-caisse">Caisse du jour</h1>
+            <p>Une seule caisse partagée. Point à tout moment. Clôture manuelle (même après minuit).</p>
+          </div>
+          <div class="toolbar" style="margin:0">
+            <button type="button" class="btn btn-ghost" id="btn-toggle-caisse">Simuler clôture / ouverture</button>
+            <button type="button" class="btn btn-primary nav-gestionnaire">Mouvement espèces</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:1rem">
+          <div class="panel kpi">
+            <div class="label">Total ventes</div>
+            <div class="value">186&nbsp;500</div>
+            <div class="sub">FCFA · 42 tickets</div>
+          </div>
+          <div class="panel kpi">
+            <div class="label">Espèces attendues</div>
+            <div class="value">97&nbsp;200</div>
+            <div class="sub">Fond + encaissements − annulations ± mouvements</div>
+          </div>
+          <div class="panel kpi">
+            <div class="label">Mobile Money</div>
+            <div class="value">89&nbsp;300</div>
+            <div class="sub">OM · MTN · Moov · Wave</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel panel-pad">
+            <h2 style="font-size:1.05rem;margin-bottom:0.75rem">Répartition des encaissements</h2>
+            <table class="data">
+              <thead><tr><th>Moyen</th><th class="num">Montant</th></tr></thead>
+              <tbody>
+                <tr><td>Espèces</td><td class="num">72&nbsp;200</td></tr>
+                <tr><td>Orange Money</td><td class="num">41&nbsp;000</td></tr>
+                <tr><td>MTN MoMo</td><td class="num">28&nbsp;300</td></tr>
+                <tr><td>Wave</td><td class="num">20&nbsp;000</td></tr>
+                <tr><td>Moov Money</td><td class="num">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel panel-pad">
+            <h2 style="font-size:1.05rem;margin-bottom:0.75rem">Clôture</h2>
+            <div class="field">
+              <label for="count-cash">Comptage espèces</label>
+              <input id="count-cash" type="number" value="97000">
+              <span class="hint">Écart enregistré ; la clôture reste possible.</span>
+            </div>
+            <div class="alert alert-warn" style="margin-top:0.5rem">
+              <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 4.3L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 4.3a2 2 0 00-3.4 0z"/></svg>
+              <div>
+                <strong>Écart prévu : −200 F</strong>
+                <p>Espèces attendues 97&nbsp;200 − comptage 97&nbsp;000.</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block">Clôturer la journée</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalogue -->
+      <section id="screen-catalogue" class="screen" aria-labelledby="t-catalogue" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-catalogue">Catalogue &amp; stock</h1>
+            <p>Une fiche = nom + dosage + forme. Prix FCFA entiers obligatoires pour vendre. Quantités entières.</p>
+          </div>
+          <button type="button" class="btn btn-primary">Nouveau produit</button>
+        </div>
+        <div class="toolbar">
+          <div class="field" style="margin:0;min-width:16rem;flex:1">
+            <label class="sr-only" for="cat-search">Filtrer le catalogue</label>
+            <input id="cat-search" type="search" placeholder="Filtrer par nom…">
+          </div>
+          <button type="button" class="btn btn-ghost">Actifs seulement</button>
+        </div>
+        <div class="panel">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Produit</th>
+                <th>Unité</th>
+                <th class="num">Prix vente</th>
+                <th class="num">Stock</th>
+                <th>Seuil</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Paracétamol 500 mg comprimé</td>
+                <td>comprimé</td>
+                <td class="num">500</td>
+                <td class="num">148</td>
+                <td>50</td>
+                <td><span class="tag tag-ok">Actif</span></td>
+              </tr>
+              <tr>
+                <td>Ibuprofène 400 mg comprimé</td>
+                <td>comprimé</td>
+                <td class="num">750</td>
+                <td class="num">62</td>
+                <td>—</td>
+                <td><span class="tag tag-ok">Actif</span></td>
+              </tr>
+              <tr>
+                <td>Vitamine C 500 mg (ancien)</td>
+                <td>comprimé</td>
+                <td class="num">300</td>
+                <td class="num">0</td>
+                <td>—</td>
+                <td><span class="tag tag-muted">Retiré comptoir</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Réceptions -->
+      <section id="screen-receptions" class="screen" aria-labelledby="t-receptions" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-receptions">Réceptions fournisseur</h1>
+            <p>Une ligne = un lot (quantité, péremption, prix d’achat du conditionnement). Annulable tant qu’aucune unité n’a été vendue.</p>
+          </div>
+          <button type="button" class="btn btn-primary">Nouvelle réception</button>
+        </div>
+        <div class="panel panel-pad" style="margin-bottom:1rem">
+          <h2 style="font-size:1.05rem;margin-bottom:0.75rem">Saisie (aperçu)</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fournisseur">Fournisseur</label>
+              <select id="fournisseur">
+                <option>COPHARMED</option>
+                <option>UBIPHARM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prod-rec">Produit</label>
+              <select id="prod-rec">
+                <option>Paracétamol 500 mg comprimé</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lot-rec">N° de lot</label>
+              <input id="lot-rec" value="L-2612">
+            </div>
+            <div class="field">
+              <label for="exp-rec">Date de péremption</label>
+              <input id="exp-rec" type="date" value="2028-06-30">
+            </div>
+            <div class="field">
+              <label for="cond-rec">Unités de vente dans le conditionnement</label>
+              <input id="cond-rec" type="number" value="100">
+              <span class="hint">Ex. 1 boîte = 100 comprimés</span>
+            </div>
+            <div class="field">
+              <label for="prix-achat">Prix d’achat (conditionnement)</label>
+              <input id="prix-achat" type="number" value="28000">
+              <span class="hint">Coût unitaire dérivé : 280 F (arrondi)</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-accent">Enregistrer la réception</button>
+        </div>
+        <div class="panel">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Fournisseur</th>
+                <th>Produit / lot</th>
+                <th class="num">Qté</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>27/11/2026</td>
+                <td>COPHARMED</td>
+                <td>Ibuprofène 400 · L-2588</td>
+                <td class="num">200</td>
+                <td class="actions"><button type="button" class="btn btn-ghost btn-sm">Annuler</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Ajustements -->
+      <section id="screen-ajustements" class="screen" aria-labelledby="t-ajust" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-ajust">Ajustements de stock</h1>
+            <p>Perte, casse, péremption, correction inventaire, retour fournisseur. Saisie de la quantité comptée ; écart calculé ; stock lot ≥ 0.</p>
+          </div>
+        </div>
+        <div class="panel panel-pad">
+          <div class="grid-2">
+            <div class="field">
+              <label for="aj-motif">Motif</label>
+              <select id="aj-motif">
+                <option>Péremption</option>
+                <option>Perte</option>
+                <option>Casse</option>
+                <option>Correction inventaire</option>
+                <option>Retour fournisseur</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="aj-lot">Lot</label>
+              <select id="aj-lot">
+                <option>Amoxicilline 500 · L-2401 (théorique 24)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="aj-qte">Quantité comptée</label>
+              <input id="aj-qte" type="number" min="0" value="0">
+              <span class="hint">Écart calculé : −24 (retrait rayon)</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary">Enregistrer l’ajustement</button>
+        </div>
+      </section>
+
+      <!-- Fournisseurs -->
+      <section id="screen-fournisseurs" class="screen" aria-labelledby="t-four" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-four">Fournisseurs</h1>
+            <p>Carnet (nom, téléphone). Retirable sans effacer l’historique des réceptions.</p>
+          </div>
+          <button type="button" class="btn btn-primary">Ajouter</button>
+        </div>
+        <div class="panel">
+          <table class="data">
+            <thead>
+              <tr><th>Nom</th><th>Téléphone</th><th>Statut</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>COPHARMED</td>
+                <td>27 00 00 00</td>
+                <td><span class="tag tag-ok">Actif</span></td>
+                <td class="actions"><button type="button" class="btn btn-ghost btn-sm">Retirer</button></td>
+              </tr>
+              <tr>
+                <td>UBIPHARM</td>
+                <td>27 11 11 11</td>
+                <td><span class="tag tag-ok">Actif</span></td>
+                <td class="actions"><button type="button" class="btn btn-ghost btn-sm">Retirer</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Paramètres -->
+      <section id="screen-parametres" class="screen" aria-labelledby="t-param" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-param">Paramètres</h1>
+            <p>Seuil d’alerte péremption (pharmacie entière), coordonnées reçu, comptes, sauvegarde.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel panel-pad">
+            <h2 style="font-size:1.05rem;margin-bottom:0.75rem">Alertes &amp; reçu</h2>
+            <div class="field">
+              <label for="seuil-peremp">Seuil alerte péremption (jours)</label>
+              <input id="seuil-peremp" type="number" min="1" value="90">
+              <span class="hint">Un seul nombre pour toute la pharmacie. Défaut 90.</span>
+            </div>
+            <div class="field">
+              <label for="tel-cli">Téléphone clinique (reçu)</label>
+              <input id="tel-cli" value="27 XX XX XX XX">
+            </div>
+            <div class="field">
+              <label for="adr-cli">Adresse (reçu)</label>
+              <input id="adr-cli" value="Tengrela, Côte d’Ivoire">
+            </div>
+            <button type="button" class="btn btn-primary">Enregistrer</button>
+          </div>
+          <div class="panel panel-pad">
+            <h2 style="font-size:1.05rem;margin-bottom:0.75rem">Sauvegarde</h2>
+            <p class="hint" style="margin-top:0">Copie journalière automatique sur l’hôte. Export USB à la demande (gestionnaire).</p>
+            <div class="stack-sm" style="margin-top:1rem">
+              <button type="button" class="btn btn-ghost btn-block">Exporter le fichier SQLite (USB)</button>
+              <button type="button" class="btn btn-ghost btn-block">Gérer les comptes utilisateurs</button>
+            </div>
+            <div class="alert alert-info" style="margin-top:1rem">
+              <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+              <div>
+                <strong>Relais Internet optionnel</strong>
+                <p>Absent = pas d’impact sur la vente. Consultation distante = lecture seule.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-backdrop" id="modal-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+    <div class="modal">
+      <h2 id="receipt-title">Reçu</h2>
+      <div class="receipt" id="receipt-body">Clinique Trinita — Tengrela
+Tél. 27 XX XX XX XX
+
+28/11/2026 09:42  ·  Aminata K.
+Ticket V-20261128-014
+
+Paracétamol 500 mg comprimé
+  20 × 500 F = 10 000 F
+  Lot L-2511 · exp. 15/01/2027
+
+Total : 10 000 FCFA
+Espèces 5 000 · Orange Money 5 000
+
+Reçu interne — pharmacies dispensées FNE</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal>Fermer</button>
+        <button type="button" class="btn btn-primary">Imprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-cancel" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+    <div class="modal">
+      <h2 id="cancel-title">Annuler le ticket entier ?</h2>
+      <p>Stock rendu aux lots, paiement retiré de la caisse. Pour un seul produit : annuler puis ressaisir. Après clôture, gestionnaire seulement.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal>Conserver</button>
+        <button type="button" class="btn btn-danger" data-close-modal>Confirmer l’annulation</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-sale-ok" role="dialog" aria-modal="true" aria-labelledby="sale-ok-title">
+    <div class="modal">
+      <h2 id="sale-ok-title">Vente enregistrée</h2>
+      <p>Ticket validé atomiquement. Stock et caisse à jour. Affichage du reçu à l’écran ; impression optionnelle.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal>Fermer</button>
+        <button type="button" class="btn btn-primary" id="btn-show-receipt-after">Voir le reçu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const loginScreen = document.getElementById("login-screen");
+      const appShell = document.getElementById("app-shell");
+      const loginForm = document.getElementById("login-form");
+      const loginError = document.getElementById("login-error");
+      const caisseStatus = document.getElementById("caisse-status");
+      const venteBlocked = document.getElementById("vente-blocked");
+      let caisseOpen = true;
+      let isGestionnaire = true;
+      const toastHost = document.getElementById("toast-host");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function toast(message, ok) {
+        if (!toastHost) return;
+        const el = document.createElement("div");
+        el.className = "toast" + (ok ? " is-ok" : "");
+        el.textContent = message;
+        toastHost.appendChild(el);
+        window.setTimeout(function () {
+          el.classList.add("is-out");
+          window.setTimeout(function () { el.remove(); }, reduceMotion ? 0 : 200);
+        }, 2600);
+      }
+
+      function showApp() {
+        loginScreen.classList.add("is-off");
+        appShell.classList.add("is-on");
+        appShell.setAttribute("aria-hidden", "false");
+        document.getElementById("user-label").textContent = "Aminata K.";
+        toast("Session ouverte — bienvenue Aminata", true);
+      }
+
+      function showLogin() {
+        appShell.classList.remove("is-on");
+        appShell.setAttribute("aria-hidden", "true");
+        loginScreen.classList.remove("is-off");
+        goTo("accueil");
+      }
+
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const u = document.getElementById("username").value.trim();
+        const p = document.getElementById("password").value;
+        if (u === "admin" && p === "admin123") {
+          loginError.hidden = true;
+          showApp();
+        } else {
+          loginError.hidden = false;
+          loginError.focus();
+          document.getElementById("field-pass").classList.add("is-invalid");
+        }
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", showLogin);
+
+      function goTo(id) {
+        document.querySelectorAll(".screen").forEach(function (s) {
+          const on = s.id === "screen-" + id;
+          s.classList.toggle("is-active", on);
+          s.hidden = !on;
+        });
+        document.querySelectorAll(".nav-item").forEach(function (btn) {
+          if (btn.dataset.screen === id) {
+            btn.setAttribute("aria-current", "page");
+          } else {
+            btn.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      document.querySelectorAll(".nav-item").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          goTo(btn.dataset.screen);
+        });
+      });
+
+      document.querySelectorAll("[data-goto]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          goTo(btn.dataset.goto);
+        });
+      });
+
+      function setRole(gestionnaire) {
+        isGestionnaire = gestionnaire;
+        document.getElementById("role-gestionnaire").setAttribute("aria-pressed", String(gestionnaire));
+        document.getElementById("role-vendeur").setAttribute("aria-pressed", String(!gestionnaire));
+        appShell.classList.toggle("hidden-gestionnaire", !gestionnaire);
+        const current = document.querySelector(".nav-item[aria-current='page']");
+        if (!gestionnaire && current && current.classList.contains("nav-gestionnaire")) {
+          goTo("accueil");
+        }
+      }
+
+      document.getElementById("role-vendeur").addEventListener("click", function () { setRole(false); });
+      document.getElementById("role-gestionnaire").addEventListener("click", function () { setRole(true); });
+
+      function updateCaisseUi() {
+        if (caisseOpen) {
+          caisseStatus.classList.remove("is-closed");
+          caisseStatus.innerHTML = '<span class="status-dot" aria-hidden="true"></span> Journée ouverte · fond 25&nbsp;000 F';
+          venteBlocked.hidden = true;
+        } else {
+          caisseStatus.classList.add("is-closed");
+          caisseStatus.innerHTML = '<span class="status-dot" aria-hidden="true"></span> Journée fermée — vente bloquée';
+          venteBlocked.hidden = false;
+        }
+      }
+
+      document.getElementById("btn-toggle-caisse").addEventListener("click", function () {
+        caisseOpen = !caisseOpen;
+        updateCaisseUi();
+      });
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("is-open");
+      }
+      function closeModals() {
+        document.querySelectorAll(".modal-backdrop").forEach(function (m) {
+          m.classList.remove("is-open");
+        });
+      }
+
+      document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+        btn.addEventListener("click", closeModals);
+      });
+      document.querySelectorAll("[data-open-receipt]").forEach(function (btn) {
+        btn.addEventListener("click", function () { openModal("modal-receipt"); });
+      });
+      document.querySelectorAll("[data-open-cancel]").forEach(function (btn) {
+        btn.addEventListener("click", function () { openModal("modal-cancel"); });
+      });
+      document.getElementById("btn-validate-sale").addEventListener("click", function () {
+        const btn = document.getElementById("btn-validate-sale");
+        if (!caisseOpen) {
+          goTo("vente");
+          venteBlocked.hidden = false;
+          venteBlocked.focus?.();
+          toast("Vente impossible : journée de caisse fermée");
+          return;
+        }
+        btn.classList.add("is-busy");
+        btn.setAttribute("aria-busy", "true");
+        btn.disabled = true;
+        window.setTimeout(function () {
+          btn.classList.remove("is-busy");
+          btn.removeAttribute("aria-busy");
+          btn.disabled = false;
+          toast("Vente enregistrée — 10 000 FCFA", true);
+          openModal("modal-sale-ok");
+        }, reduceMotion ? 0 : 420);
+      });
+      document.getElementById("btn-show-receipt-after").addEventListener("click", function () {
+        closeModals();
+        openModal("modal-receipt");
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) closeModals();
+        });
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeModals();
+      });
+
+      setRole(true);
+      updateCaisseUi();
+    })();
+  </script>
+</body>
+</html>

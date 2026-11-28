@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Réceptions — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Réceptions fournisseur</h1>
+    <p>Une livraison peut contenir plusieurs lots. Chaque ligne = un lot. Annulable tant qu’aucune unité n’a été sortie.</p>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('receptions_nouvelle') }}" class="panel panel-pad" style="margin-bottom:1.5rem" id="form-reception">
+  <h2 class="h2">Nouvelle réception</h2>
+  <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+  {% if not suppliers %}
+  <p class="hint">Ajoutez d’abord un <a href="{{ url_for('fournisseurs') }}">fournisseur</a>.</p>
+  {% elif not products %}
+  <p class="hint">Créez d’abord un produit dans le <a href="{{ url_for('catalogue') }}">catalogue</a>.</p>
+  {% else %}
+  <div class="field" style="max-width:24rem">
+    <label for="supplier_id">Fournisseur</label>
+    <select id="supplier_id" name="supplier_id" required>
+      {% for s in suppliers %}
+      <option value="{{ s.id }}">{{ s.name }}{% if s.phone %} — {{ s.phone }}{% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div id="reception-lines" class="stack-lines"></div>
+  <p style="margin:0.75rem 0">
+    <button type="button" class="btn btn-ghost btn-sm" id="add-reception-line">Ajouter un lot</button>
+  </p>
+  <button type="submit" class="btn btn-accent">Enregistrer la réception</button>
+
+  <template id="tpl-reception-line">
+    <div class="panel panel-pad reception-line" style="margin-bottom:0.75rem;box-shadow:none">
+      <div class="page-head" style="margin-bottom:0.5rem">
+        <h3 class="h2" style="margin:0">Lot</h3>
+        <button type="button" class="btn btn-ghost btn-sm remove-line">Retirer</button>
+      </div>
+      <div class="grid-2-form">
+        <div class="field">
+          <label>Produit</label>
+          <select name="product_id" required>
+            {% for p in products %}
+            <option value="{{ p.id }}">{{ p.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>N° de lot</label>
+          <input name="lot_number" required>
+        </div>
+        <div class="field">
+          <label>Date de péremption</label>
+          <input name="expiry_date" type="date" required>
+        </div>
+        <div class="field">
+          <label>Quantité (unités de vente)</label>
+          <input name="quantity" type="number" min="1" step="1" required>
+        </div>
+        <div class="field">
+          <label>Unités dans le conditionnement</label>
+          <input name="units_per_pack" type="number" min="1" step="1">
+        </div>
+        <div class="field">
+          <label>Prix d’achat conditionnement (FCFA)</label>
+          <input name="purchase_price_pack_fcfa" type="number" min="0" step="1">
+        </div>
+      </div>
+    </div>
+  </template>
+  {% endif %}
+</form>
+
+<div class="panel">
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Fournisseur</th>
+        <th>Produit / lot</th>
+        <th class="num">Qté</th>
+        <th>Coût unit.</th>
+        <th>Statut</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in receptions %}
+        {% for line in r.lines %}
+        <tr>
+          {% if loop.first %}
+          <td rowspan="{{ r.lines|length }}">{{ r.received_at.replace('T', ' ') }}</td>
+          <td rowspan="{{ r.lines|length }}">{{ r.supplier_name }}</td>
+          {% endif %}
+          <td>{{ line.product_label }} — {{ line.lot_number }}<br><span class="hint">exp. {{ line.expiry_date }}</span></td>
+          <td class="num">{{ line.quantity }}</td>
+          <td>{% if line.unit_cost_fcfa is not none %}{{ line.unit_cost_fcfa|fcfa }}{% else %}—{% endif %}</td>
+          {% if loop.first %}
+          <td rowspan="{{ r.lines|length }}">
+            {% if r.cancelled %}
+            <span class="tag tag-muted">Annulée</span>
+            {% else %}
+            <span class="tag tag-ok">Validée</span>
+            {% endif %}
+          </td>
+          <td rowspan="{{ r.lines|length }}">
+            {% if not r.cancelled %}
+            <form method="post" action="{{ url_for('receptions_annuler', reception_id=r.id) }}">
+              <button type="submit" class="btn btn-ghost btn-sm">Annuler</button>
+            </form>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      {% else %}
+      <tr><td colspan="7">Aucune réception pour l’instant.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script src="{{ url_for('static', filename='receptions-form.js') }}" defer></script>
+{% endblock %}

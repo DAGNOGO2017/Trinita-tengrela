@@ -1,0 +1,13 @@
+---
+description: Respecter la spec pharmacie (stock, ventes, caisse)
+globs: pharmacie/**/*.*,tests/**/*.*
+alwaysApply: false
+---
+
+# Module pharmacie
+
+- Source de vérité : **`docs/besoin.md`**. En cas de doute, lire la spec ou **demander** à l’utilisateur.
+- FEFO, lots/péremption, ticket non modifiable (annulation entière), une caisse, journée ouverte obligatoire pour vendre.
+- Gestionnaire vs vendeur : ne pas élargir les droits sans mise à jour de la spec.
+- Aucune logique de vente qui exige le relais ou Internet.
+- Tout changement de règle métier : test TDD + mise à jour `docs/besoin.md` + revue indépendante.

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{% if tickets_scope == 'historique' %}Historique tickets{% else %}Tickets du jour{% endif %} — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    {% if tickets_scope == 'historique' %}
+    <h1>Historique des tickets</h1>
+    <p>Tous les tickets (y compris annulés). Annulation = ticket entier (stock rendu). Vendeur : 30 min max ; après clôture ou délai, gestionnaire seulement.</p>
+    {% else %}
+    <h1>Tickets du jour</h1>
+    <p>Les tickets annulés restent visibles. Annulation vendeur dans les 30 minutes ; au-delà ou après clôture, gestionnaire seulement.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if tickets_scope == 'jour' and not cash_day %}
+<p class="hint">Aucune journée ouverte. Les tickets du jour apparaîtront ici après ouverture de caisse.</p>
+{% else %}
+{% if tickets_scope == 'historique' and not sales %}
+<p class="hint">Aucun ticket enregistré pour l’instant.</p>
+{% endif %}
+<div class="panel">
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Heure</th>
+        <th>N°</th>
+        <th>Vendeur</th>
+        <th>Client</th>
+        <th class="num">Total</th>
+        <th>Statut</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sales %}
+      <tr>
+        <td>{{ s.sold_at.replace('T', ' ') }}</td>
+        <td>{{ s.id }}</td>
+        <td>{{ s.seller_username }}</td>
+        <td>{{ s.client_name or "—" }}</td>
+        <td class="num">{{ s.total_fcfa|fcfa }}</td>
+        <td>
+          {% if s.status == 'validated' %}
+          <span class="tag tag-ok">Validé</span>
+          {% else %}
+          <span class="tag tag-muted">Annulé</span>
+          {% endif %}
+        </td>
+        <td>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('vente_recu', sale_id=s.id) }}">Reçu</a>
+          {% if s.can_cancel %}
+          <form method="post" action="{{ url_for('tickets_annuler', sale_id=s.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-ghost btn-sm">Annuler</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">{% if tickets_scope == 'historique' %}Aucun ticket.{% else %}Aucun ticket pour cette journée.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

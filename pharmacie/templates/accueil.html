@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Accueil — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Accueil pharmacie</h1>
+    <p>Bienvenue, {{ username }}. Alertes stock (seuil péremption : {{ alerts.alert_days }} jours).</p>
+  </div>
+  {% if is_vendeur or is_gestionnaire %}
+  <a class="btn btn-accent" href="{{ url_for('vente') }}">Nouvelle vente</a>
+  {% endif %}
+</div>
+
+<div class="grid-3" style="margin-bottom:1rem">
+  <div class="panel panel-pad kpi">
+    <div class="hint">Périmés (invendables)</div>
+    <p class="amount" style="margin:0.35rem 0;font-family:var(--font-heading);font-size:1.75rem;letter-spacing:-0.03em">{{ alerts.expired|length }}</p>
+    <p class="hint" style="margin:0">À retirer via ajustement péremption</p>
+  </div>
+  <div class="panel panel-pad kpi">
+    <div class="hint">Alerte péremption</div>
+    <p class="amount" style="margin:0.35rem 0;font-family:var(--font-heading);font-size:1.75rem;letter-spacing:-0.03em">{{ alerts.near_expiry|length }}</p>
+    <p class="hint" style="margin:0">Dans les {{ alerts.alert_days }} jours</p>
+  </div>
+  <div class="panel panel-pad kpi">
+    <div class="hint">Réassort</div>
+    <p class="amount" style="margin:0.35rem 0;font-family:var(--font-heading);font-size:1.75rem;letter-spacing:-0.03em">{{ alerts.restock|length }}</p>
+    <p class="hint" style="margin:0">Au seuil ou en dessous</p>
+  </div>
+</div>
+
+{% if alerts.expired %}
+<div class="alert alert-danger">
+  <div>
+    <strong>Lots périmés visibles, non vendables</strong>
+    <p>
+      {% for a in alerts.expired[:3] %}
+      {{ a.product_label }} — lot {{ a.lot_number }}{% if not loop.last %} · {% endif %}
+      {% endfor %}
+      {% if alerts.expired|length > 3 %}…{% endif %}
+    </p>
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Type</th>
+        <th>Lot</th>
+        <th>Péremption</th>
+        <th class="num">Stock</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in alerts.expired %}
+      <tr>
+        <td>{{ a.product_label }}</td>
+        <td><span class="tag tag-danger">Périmé</span></td>
+        <td>{{ a.lot_number }}</td>
+        <td>{{ a.expiry_date }}</td>
+        <td class="num">{{ a.quantity }}</td>
+      </tr>
+      {% endfor %}
+      {% for a in alerts.near_expiry %}
+      <tr>
+        <td>{{ a.product_label }}</td>
+        <td><span class="tag tag-warn">Alerte {{ alerts.alert_days }} j</span></td>
+        <td>{{ a.lot_number }}</td>
+        <td>{{ a.expiry_date }}</td>
+        <td class="num">{{ a.quantity }}</td>
+      </tr>
+      {% endfor %}
+      {% for a in alerts.restock %}
+      <tr>
+        <td>{{ a.label }}</td>
+        <td><span class="tag tag-muted">Réassort</span></td>
+        <td>multi</td>
+        <td>—</td>
+        <td class="num">{{ a.stock_sellable }} / min {{ a.min_stock }}</td>
+      </tr>
+      {% endfor %}
+      {% if not alerts.expired and not alerts.near_expiry and not alerts.restock %}
+      <tr><td colspan="5">Aucune alerte pour le moment.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

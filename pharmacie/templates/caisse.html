@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Caisse — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Caisse</h1>
+    <p>Une seule caisse pharmacie. Ouverture obligatoire avant toute vente.</p>
+  </div>
+</div>
+
+{% if not cash_day %}
+<form method="post" class="panel panel-pad" style="max-width:28rem">
+  <h2 class="h2">Ouvrir la journée</h2>
+  <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+  <input type="hidden" name="action" value="ouvrir">
+  <div class="field">
+    <label for="opening_float_fcfa">Fond de caisse (FCFA) <span class="req">*</span></label>
+    <input id="opening_float_fcfa" name="opening_float_fcfa" type="number" min="0" step="1" required value="0">
+  </div>
+  <button type="submit" class="btn btn-accent">Ouvrir la caisse</button>
+</form>
+{% else %}
+<div class="grid-2">
+  <div class="panel panel-pad">
+    <h2 class="h2">Point du jour</h2>
+    <p class="hint">Ouverte le {{ cash_day.opened_at.replace('T', ' ') }} · fond {{ cash_day.opening_float_fcfa|fcfa }}</p>
+    <table class="data">
+      <tbody>
+        <tr><td>Total ventes</td><td class="num">{{ point.total_sales_fcfa|fcfa }}</td></tr>
+        <tr><td>Espèces</td><td class="num">{{ point.by_method.especes|fcfa }}</td></tr>
+        <tr><td>Orange Money</td><td class="num">{{ point.by_method.orange_money|fcfa }}</td></tr>
+        <tr><td>MTN MoMo</td><td class="num">{{ point.by_method.mtn_momo|fcfa }}</td></tr>
+        <tr><td>Moov Money</td><td class="num">{{ point.by_method.moov_money|fcfa }}</td></tr>
+        <tr><td>Wave</td><td class="num">{{ point.by_method.wave|fcfa }}</td></tr>
+        <tr><td>Mouvements hors ventes (net)</td><td class="num">{{ point.movements_net_fcfa|fcfa }}</td></tr>
+        <tr><td><strong>Espèces attendues</strong></td><td class="num"><strong>{{ point.expected_cash_fcfa|fcfa }}</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">Fond + encaissements − annulations ± mouvements</p>
+  </div>
+  <form method="post" class="panel panel-pad">
+    <h2 class="h2">Clôturer</h2>
+    <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+    <input type="hidden" name="action" value="cloturer">
+    <div class="field">
+      <label for="counted_cash_fcfa">Espèces comptées (FCFA) <span class="req">*</span></label>
+      <input id="counted_cash_fcfa" name="counted_cash_fcfa" type="number" min="0" step="1" required>
+      <span class="hint">L’écart est enregistré ; la journée se clôture quand même.</span>
+    </div>
+    <button type="submit" class="btn btn-danger">Clôturer la journée</button>
+  </form>
+</div>
+
+{% if is_gestionnaire %}
+<form method="post" class="panel panel-pad" style="margin-top:1.25rem;max-width:36rem">
+  <h2 class="h2">Mouvement d’espèces</h2>
+  <p class="hint">Apport monnaie, dépôt banque ou dépense — hors ventes. Gestionnaire uniquement.</p>
+  <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+  <input type="hidden" name="action" value="mouvement">
+  <div class="field">
+    <label for="kind">Type <span class="req">*</span></label>
+    <select id="kind" name="kind" required>
+      <option value="apport">Apport monnaie (+)</option>
+      <option value="depot_banque">Dépôt banque (−)</option>
+      <option value="depense">Dépense (−)</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="amount_fcfa">Montant (FCFA) <span class="req">*</span></label>
+    <input id="amount_fcfa" name="amount_fcfa" type="number" min="1" step="1" required>
+  </div>
+  <div class="field">
+    <label for="motif">Motif <span class="req">*</span></label>
+    <input id="motif" name="motif" type="text" required maxlength="200" placeholder="Ex. Dépôt Ecobank">
+  </div>
+  <button type="submit" class="btn btn-accent">Enregistrer le mouvement</button>
+</form>
+{% endif %}
+
+{% if movements %}
+<div class="panel panel-pad" style="margin-top:1.25rem">
+  <h2 class="h2">Mouvements du jour</h2>
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Heure</th>
+        <th>Type</th>
+        <th>Motif</th>
+        <th class="num">Montant</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in movements %}
+      <tr>
+        <td>{{ m.created_at.replace('T', ' ') }}</td>
+        <td>
+          {% if m.kind == 'apport' %}Apport
+          {% elif m.kind == 'depot_banque' %}Dépôt banque
+          {% else %}Dépense{% endif %}
+        </td>
+        <td>{{ m.motif }}</td>
+        <td class="num">
+          {% if m.kind == 'apport' %}+{% else %}−{% endif %}{{ m.amount_fcfa|fcfa }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

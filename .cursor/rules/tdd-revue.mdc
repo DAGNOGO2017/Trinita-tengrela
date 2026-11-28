@@ -1,0 +1,12 @@
+---
+description: TDD métier et revue indépendante par incrément
+alwaysApply: true
+---
+
+# TDD et revue
+
+1. Métier : **test qui échoue d’abord**, puis code minimal, puis refactor.
+2. Après chaque incrément métier : lancer un **agent indépendant** (contexte neuf) qui lit la spec et le diff/tests, et juge conforme / non conforme.
+3. Si non conforme : **corriger et re-revuer** avant l’incrément suivant.
+4. Ne pas enchaîner une nouvelle feature métier tant que la revue n’est pas conforme.
+5. UI HTML peut suivre le métier vert ; le cœur des règles reste couvert par les tests.

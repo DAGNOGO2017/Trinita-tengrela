@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Comptes — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Comptes</h1>
+    <p>Comptes nominatifs. Le gestionnaire crée les utilisateurs et peut réinitialiser un mot de passe.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <form method="post" class="panel panel-pad">
+    <h2 class="h2">Nouveau compte</h2>
+    <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+    <input type="hidden" name="action" value="creer">
+    <div class="field">
+      <label for="username">Identifiant <span class="req">*</span></label>
+      <input id="username" name="username" type="text" required autocomplete="off" maxlength="80">
+    </div>
+    <div class="field">
+      <label for="password">Mot de passe initial <span class="req">*</span></label>
+      <input id="password" name="password" type="password" required autocomplete="new-password">
+    </div>
+    <fieldset class="field">
+      <legend>Rôles <span class="req">*</span></legend>
+      <label class="check">
+        <input type="checkbox" name="roles" value="vendeur" checked> Vendeur
+      </label>
+      <label class="check">
+        <input type="checkbox" name="roles" value="gestionnaire"> Gestionnaire
+      </label>
+      <span class="hint">Cumulables (ex. vendeur + gestionnaire).</span>
+    </fieldset>
+    <button type="submit" class="btn btn-accent">Créer le compte</button>
+  </form>
+
+  <div class="panel panel-pad">
+    <h2 class="h2">Aide</h2>
+    <p class="hint" style="margin-top:0">
+      Mot de passe stocké en empreinte (jamais en clair). Un compte désactivé ne peut plus se connecter ; l’historique reste.
+    </p>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:1.5rem">
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Identifiant</th>
+        <th>Rôles</th>
+        <th>État</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.roles|join(', ') }}</td>
+        <td>{% if u.is_active %}Actif{% else %}Désactivé{% endif %}</td>
+        <td>
+          <form method="post" class="inline-form" style="display:inline-flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+            <input type="hidden" name="user_id" value="{{ u.id }}">
+            <input type="password" name="new_password" placeholder="Nouveau MDP" required autocomplete="new-password" style="width:9rem">
+            <button type="submit" name="action" value="reset" class="btn btn-ghost">Réinit. MDP</button>
+            {% if u.is_active %}
+              {% if u.id != session.get('user_id') %}
+              <button type="submit" name="action" value="desactiver" class="btn btn-ghost" formnovalidate>Désactiver</button>
+              {% endif %}
+            {% else %}
+            <button type="submit" name="action" value="activer" class="btn btn-ghost" formnovalidate>Réactiver</button>
+            {% endif %}
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

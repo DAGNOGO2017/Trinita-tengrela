@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Reçu — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Reçu de vente</h1>
+    <p>Document interne — Clinique Trinita, Tengrela.</p>
+  </div>
+  <div>
+    <button type="button" class="btn btn-ghost" onclick="window.print()">Imprimer</button>
+    <a class="btn btn-primary" href="{{ url_for('vente') }}">Nouvelle vente</a>
+  </div>
+</div>
+
+<div class="panel panel-pad receipt" id="receipt">
+  <header style="margin-bottom:1rem">
+    <strong>Clinique Trinita</strong><br>
+    Pharmacie · Tengrela
+    {% if clinic_phone %}<br>{{ clinic_phone }}{% endif %}
+    {% if clinic_address %}<br>{{ clinic_address }}{% endif %}
+  </header>
+  <p class="hint">
+    Ticket #{{ sale.id }} · {{ sale.sold_at.replace('T', ' ') }}<br>
+    Vendeur : {{ sale.seller_username }}
+    {% if sale.client_name %}<br>Client : {{ sale.client_name }}{% endif %}
+    {% if sale.status == 'cancelled' %}<br><span class="tag tag-danger">Annulé</span>{% endif %}
+  </p>
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Lot / péremption</th>
+        <th class="num">Qté</th>
+        <th class="num">P.U.</th>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in sale.lines %}
+      <tr>
+        <td>{{ line.label }}</td>
+        <td>
+          {% for a in line.allocations %}
+          {{ a.lot_number }} · exp. {{ a.expiry_date }} (×{{ a.quantity }}){% if not loop.last %}<br>{% endif %}
+          {% endfor %}
+        </td>
+        <td class="num">{{ line.quantity }}</td>
+        <td class="num">{{ line.unit_price_fcfa|fcfa }}</td>
+        <td class="num">{{ line.line_total_fcfa|fcfa }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="ticket-total" style="margin-top:1rem">
+    <span>Total</span>
+    <span class="amount">{{ sale.total_fcfa|fcfa }}</span>
+  </p>
+  <p>
+    Paiements :
+    {% for p in sale.payments %}
+      {{ payment_labels.get(p.method, p.method) }} {{ p.amount_fcfa|fcfa }}{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+  {% if sale.momo_ref %}
+  <p class="hint">Réf. Mobile Money : {{ sale.momo_ref }}</p>
+  {% endif %}
+</div>
+{% endblock %}

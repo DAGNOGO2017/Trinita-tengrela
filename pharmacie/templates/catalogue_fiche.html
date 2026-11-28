@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ label }} — Catalogue{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ label }}</h1>
+    <p>
+      Stock total {{ stock_total }} · vendable {{ stock_sellable }} {{ product.unit }}
+      {% if product.is_active %}
+      · <span class="tag tag-ok">Actif</span>
+      {% else %}
+      · <span class="tag tag-muted">Retiré comptoir</span>
+      {% endif %}
+    </p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('catalogue') }}">Catalogue</a>
+</div>
+
+<div class="grid-2">
+  <form method="post" action="{{ url_for('catalogue_modifier', product_id=product.id) }}" class="panel panel-pad">
+    <h2 class="h2">Fiche produit</h2>
+    <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+    <div class="field">
+      <label for="sale_price_fcfa">Prix de vente (FCFA)</label>
+      <input id="sale_price_fcfa" name="sale_price_fcfa" type="number" min="0" step="1" value="{{ product.sale_price_fcfa }}" required>
+    </div>
+    <div class="field">
+      <label for="unit">Unité</label>
+      <input id="unit" name="unit" list="units-list" value="{{ product.unit }}" required>
+      <datalist id="units-list">
+        {% for u in units %}
+        <option value="{{ u }}"></option>
+        {% endfor %}
+      </datalist>
+    </div>
+    <div class="field">
+      <label for="min_stock">Seuil de réassort</label>
+      <input id="min_stock" name="min_stock" type="number" min="0" step="1" value="{{ product.min_stock if product.min_stock is not none else '' }}">
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer la fiche</button>
+  </form>
+
+  <div class="panel panel-pad">
+    <h2 class="h2">Comptoir</h2>
+    {% if product.is_active %}
+    <p class="hint">Retirer le produit du comptoir conserve l’historique et les lots.</p>
+    <form method="post" action="{{ url_for('catalogue_retirer', product_id=product.id) }}">
+      <button type="submit" class="btn btn-danger">Retirer du comptoir</button>
+    </form>
+    {% else %}
+    <p class="hint">Ce produit n’apparaît plus à la vente.</p>
+    <form method="post" action="{{ url_for('catalogue_reactiver', product_id=product.id) }}">
+      <button type="submit" class="btn btn-accent">Réactiver</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<section style="margin-top:1.5rem">
+  <div class="page-head">
+    <div>
+      <h2 class="h2" style="margin:0">Lots</h2>
+      <p>Inventaire d’ouverture : quantité, lot, péremption, prix d’achat du conditionnement si connu.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:1rem">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Lot</th>
+          <th>Péremption</th>
+          <th class="num">Quantité</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lot in lots %}
+        <tr>
+          <td>{{ lot.lot_number }}</td>
+          <td>{{ lot.expiry_date }}</td>
+          <td class="num">{{ lot.quantity }}</td>
+          <td>
+            {% if lot.is_expired %}
+            <span class="tag tag-danger">Périmé</span>
+            {% else %}
+            <span class="tag tag-ok">Vendable</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">Aucun lot. Saisissez l’inventaire d’ouverture ci-dessous.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form method="post" action="{{ url_for('catalogue_ajouter_lot', product_id=product.id) }}" class="panel panel-pad">
+    <h2 class="h2">Ajouter un lot (inventaire d’ouverture)</h2>
+    <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+    <div class="grid-2-form">
+      <div class="field">
+        <label for="lot_number">N° de lot</label>
+        <input id="lot_number" name="lot_number" required>
+      </div>
+      <div class="field">
+        <label for="expiry_date">Date de péremption</label>
+        <input id="expiry_date" name="expiry_date" type="date" required>
+      </div>
+      <div class="field">
+        <label for="quantity">Quantité (unités de vente)</label>
+        <input id="quantity" name="quantity" type="number" min="1" step="1" required>
+      </div>
+      <div class="field">
+        <label for="units_per_pack">Unités dans le conditionnement</label>
+        <input id="units_per_pack" name="units_per_pack" type="number" min="1" step="1">
+        <span class="hint">Optionnel — ex. 1 boîte = 20 comprimés</span>
+      </div>
+      <div class="field">
+        <label for="purchase_price_pack_fcfa">Prix d’achat conditionnement (FCFA)</label>
+        <input id="purchase_price_pack_fcfa" name="purchase_price_pack_fcfa" type="number" min="0" step="1">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-accent">Enregistrer le lot</button>
+  </form>
+</section>
+{% endblock %}

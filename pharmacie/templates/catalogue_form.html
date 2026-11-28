@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Nouveau produit — Pharmacie Trinita{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Nouveau produit</h1>
+    <p>Paracétamol 500 mg et 1000 mg sont deux fiches distinctes.</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('catalogue') }}">Retour</a>
+</div>
+
+<form method="post" class="panel panel-pad" style="max-width:36rem">
+  <p class="req-legend"><span class="req">*</span> Champ obligatoire</p>
+  <div class="field">
+    <label for="name">Nom</label>
+    <input id="name" name="name" required>
+  </div>
+  <div class="grid-2-form">
+    <div class="field">
+      <label for="dosage">Dosage</label>
+      <input id="dosage" name="dosage" placeholder="ex. 500 mg">
+    </div>
+    <div class="field">
+      <label for="form">Forme</label>
+      <input id="form" name="form" placeholder="ex. comprimé">
+    </div>
+  </div>
+  <div class="grid-2-form">
+    <div class="field">
+      <label for="sale_price_fcfa">Prix de vente (FCFA)</label>
+      <input id="sale_price_fcfa" name="sale_price_fcfa" type="number" min="0" step="1" required>
+    </div>
+    <div class="field">
+      <label for="unit">Unité de vente</label>
+      <input id="unit" name="unit" list="units-list" required>
+      <datalist id="units-list">
+        {% for u in units %}
+        <option value="{{ u }}"></option>
+        {% endfor %}
+      </datalist>
+      <span class="hint">Vous pouvez saisir un nouveau libellé.</span>
+    </div>
+  </div>
+  <div class="field">
+    <label for="min_stock">Seuil de réassort (optionnel)</label>
+    <input id="min_stock" name="min_stock" type="number" min="0" step="1">
+  </div>
+  <button type="submit" class="btn btn-accent">Enregistrer</button>
+</form>
+{% endblock %}
